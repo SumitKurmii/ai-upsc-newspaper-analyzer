@@ -95,6 +95,8 @@ function UploadSection() {
   const handleFileChange = (e) => {
     const selected = e.target.files?.[0]
     if (!selected) return
+    setFile(null)
+    setResult(null)
     if (selected.type !== 'application/pdf') {
       setError('Only PDF files are accepted.')
       return
@@ -146,6 +148,8 @@ function UploadSection() {
 
   return (
     <div className="flex flex-col items-center mt-16 px-4" id="upload-section">
+
+      <p className="mb-4 max-w-md text-center text-sm text-slate-600">PDFs up to 10 MB are processed by Google Gemini. Only upload documents you’re allowed to share, and avoid sensitive files.</p>
 
       {/* Upload box */}
       <div className="max-w-md w-full p-6 bg-white rounded-lg border border-gray-500/30 shadow-[0px_1px_15px_0px] shadow-black/10 text-sm">

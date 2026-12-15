@@ -6,13 +6,18 @@ const { createHash, timingSafeEqual } = require("node:crypto");
 const cors = require("cors");
 
 const analyzeRoute = require("./routes/analyze");
+const { createPublicQuota } = require("./middleware/publicQuota");
 
 const app = express();
 const servingClient = process.env.SERVE_CLIENT === "true";
 const demoPassword = process.env.DEMO_PASSWORD;
+const publicAccess = servingClient && process.env.PUBLIC_ACCESS === "true";
 
-if (servingClient && (!process.env.GEMINI_API_KEY || !demoPassword)) {
-    throw new Error("Hosted demo requires GEMINI_API_KEY and DEMO_PASSWORD.");
+if (servingClient && !process.env.GEMINI_API_KEY) {
+    throw new Error("Hosted Analyzer requires GEMINI_API_KEY.");
+}
+if (servingClient && !publicAccess && !demoPassword) {
+    throw new Error("Private Analyzer requires DEMO_PASSWORD.");
 }
 
 const digest = (value) => createHash("sha256").update(value).digest();
@@ -40,7 +45,7 @@ app.get("/health", (_req, res) => {
     res.status(200).json({ status: "ok" });
 });
 
-if (servingClient) {
+if (servingClient && !publicAccess) {
     const expected = digest("Basic " + Buffer.from("demo:" + demoPassword).toString("base64"));
     app.use((req, res, next) => {
         res.set("Cache-Control", "no-store");
@@ -53,6 +58,10 @@ if (servingClient) {
     });
 }
 
+if (publicAccess) {
+    const dailyLimit = Number(process.env.PUBLIC_ANALYSES_PER_DAY ?? "25");
+    app.use("/api/analyze", createPublicQuota({ dailyLimit }));
+}
 app.use(express.json({ limit: "2mb" }));
 app.use("/api/analyze", analyzeRoute);
 app.use("/api", (_req, res) => res.status(404).json({ success: false, message: "API route not found." }));

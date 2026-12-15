@@ -14,82 +14,23 @@ An AI-powered full-stack web application that analyzes newspaper PDFs for UPSC C
 
 ---
 
-## 📁 Project Structure
+## Run locally
 
-```text
-ai-upsc-newspaper-analyzer/
-├── client/          # React + Vite frontend
-│   ├── src/
-│   ├── public/
-│   └── index.html
-│
-└── server/          # Express backend
-    ├── controllers/
-    ├── routes/
-    ├── services/
-    ├── utils/
-    ├── prompts/
-    └── app.js
-⚙️ Getting Started
-Prerequisites
-Node.js v18+
-A Google Gemini API key from Google AI Studio
-1. Clone the repository
-git clone https://github.com/SumitKurmii/ai-upsc-newspaper-analyzer.git
-cd ai-upsc-newspaper-analyzer
-2. Set up the Server
-cd server
-npm install
+Use Node.js 24 and a Google AI Studio API key.
 
-Create a .env file based on .env.example and add your Gemini API key:
+1. Install dependencies with `npm ci --prefix client` and `npm ci --prefix server`.
+2. Copy `server/.env.example` to `server/.env` and set `GEMINI_API_KEY`.
+3. Run `npm run dev --prefix server` and, in a second terminal, `npm run dev --prefix client`.
+4. Open http://localhost:5173. The local API listens on port 7001 by default.
 
-PORT=7001
-GEMINI_API_KEY=your_api_key_here
+The Analyzer accepts newspaper PDFs up to 10 MB and extracts structured
+Prelims and Mains notes. Files are sent to Google Gemini for analysis; don't
+upload sensitive material.
 
-Then start the server:
+## Production deployment
 
-npm run dev
-3. Set up the Client
+See [DEPLOY.md](DEPLOY.md) for the main-branch Render release and public usage controls.
 
-Open another terminal from the project root:
+## License
 
-cd client
-npm install
-npm run dev
-
-The client runs at http://localhost:5173 and the server runs at http://localhost:7001.
-
-🔑 Environment Variables
-
-The server requires the following environment variables:
-
-Variable	Description
-PORT	Port for the Express server
-GEMINI_API_KEY	Your Google Gemini API key
-CLIENT_URL	URL of the frontend application
-
-See server/.env.example for the required configuration.
-
-✨ Features
-Upload newspaper PDFs
-AI-powered newspaper analysis
-Extract UPSC-relevant topics
-GS Paper classification
-Subject-wise categorization
-Prelims and Mains relevance
-Key issues and important facts
-Structured study insights
-UPSC-focused summaries
-📄 License
-
-This project is licensed under the MIT License.
-
-
-One important point: if you **did not actually add an MIT `LICENSE` file** when creating the GitHub repository, then don't claim MIT yet. Either add an MIT license or change the last section.
-
-Since your repository already has a local README, after replacing its content run:
-
-```powershell
-git add README.md
-git commit -m "Update project README"
-git push
+See [LICENSE](LICENSE).

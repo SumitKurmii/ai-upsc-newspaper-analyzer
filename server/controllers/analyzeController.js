@@ -39,6 +39,10 @@ const analyzeController = async (req, res) => {
     } catch (error) {
         console.error("Text analysis failed:", error.status || error.name);
 
+        if (Number(error.status) === 429) {
+            res.set("Retry-After", "60");
+            return res.status(429).json({ success: false, message: "Gemini's usage limit is reached. Please try again later." });
+        }
         return res.status(500).json({
             success: false,
             message: "Failed to analyze newspaper.",

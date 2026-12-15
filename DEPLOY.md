@@ -1,14 +1,23 @@
-# Host the UPSC Analyzer on Render
-Deploy this repository as a Render Blueprint using `render.yaml`. It builds the
-React app and serves the frontend and Express API from a single origin.
-Use the Free instance, and enter a dedicated Google AI Studio key only in
-Render's secret prompt for `GEMINI_API_KEY`. Do not put it in Git, a Vite
-environment variable, or an email. Render generates `DEMO_PASSWORD`; retrieve
-it in the service's Environment settings. Use `demo` as the username.
-`GEMINI_MODEL` can override the default `gemini-3.5-flash-lite` if needed.
+# Deploy the UPSC Newspaper Analyzer
 
-Once deployed, open `/health` for HTTP 200, then open the site, sign in and
-analyze a small non-sensitive sample PDF with exam-relevant material. Confirm
-the resulting topic cards display. Uploaded PDFs are sent to Gemini, so don't
-use private documents. The upload limit is 10 MB. The free service can sleep
-and take time to respond on the next visit.
+One Node service on the Render Free plan serves both the React frontend and the
+Express API. Connect this repository as a Render Blueprint with branch `main`
+and path `render.yaml`. For an existing Blueprint, switch its tracked branch
+to `main` and sync, rather than creating a second service. Confirm the next
+deployment uses `main` and the expected commit.
+
+Use a dedicated, billing-disabled Google AI Studio project for this public app.
+Set only its server-side `GEMINI_API_KEY` in Render. Do not put it in Git,
+client environment variables, screenshots, or logs. Public analysis accepts
+real PDFs up to 10 MB. The public service allows up to 25 analysis attempts
+per UTC day and two active requests at a time. The counters are in-memory
+per instance and reset on restart; they are not a substitute for free-tier
+provider quotas. When a limit is reached, the app returns a message to retry.
+
+Once Render says Live, open the app from a signed-out browser and upload a small,
+non-sensitive PDF. A successful analysis returns topic cards. A 200 from
+`/health` only confirms that the server is running. PDF contents are sent
+to Google Gemini for processing.
+
+For a private deployment, set `PUBLIC_ACCESS=false` and a fresh `DEMO_PASSWORD`
+in the deployment configuration. Sign in as `demo`. Keep the password out of Git.

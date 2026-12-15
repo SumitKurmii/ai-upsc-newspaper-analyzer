@@ -1,6 +1,7 @@
 services:
   - type: web
     name: upsc-newspaper-analyzer-demo
+    branch: main
     runtime: node
     plan: free
     buildCommand: npm ci --prefix client --include=dev && npm run build --prefix client && npm ci --prefix server --omit=dev
@@ -13,5 +14,7 @@ services:
         value: "true"
       - key: GEMINI_API_KEY
         sync: false
-      - key: DEMO_PASSWORD
-        generateValue: true
+      - key: PUBLIC_ACCESS
+        value: "true"
+      - key: PUBLIC_ANALYSES_PER_DAY
+        value: "25"

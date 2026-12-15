@@ -8,12 +8,14 @@ const { GoogleGenAI } = require("@google/genai");
 
 const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY,
+    httpOptions: { timeout: 90_000 },
 });
 
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 const GEMINI_CONFIG = {
     responseMimeType: "application/json",
+    maxOutputTokens: 16384,
     temperature: 0.3, // Lower temperature for more consistent, factual output
 };
 
