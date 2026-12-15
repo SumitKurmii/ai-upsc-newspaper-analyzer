@@ -10,6 +10,8 @@ const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY,
 });
 
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+
 const GEMINI_CONFIG = {
     responseMimeType: "application/json",
     temperature: 0.3, // Lower temperature for more consistent, factual output
@@ -24,7 +26,7 @@ const GEMINI_CONFIG = {
  */
 async function generateContent(prompt) {
     const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
+        model: GEMINI_MODEL,
         contents: prompt,
         config: GEMINI_CONFIG,
     });
@@ -45,14 +47,14 @@ async function generateContentWithPDF(prompt, pdfBuffer) {
     const base64Pdf = pdfBuffer.toString("base64");
 
     const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
+        model: GEMINI_MODEL,
         contents: [
             {
                 role: "user",
                 parts: [
                     // Instruction prompt first
                     { text: prompt },
-                    // PDF as inline base64 data (up to 50MB supported)
+                    // PDF as inline base64 data
                     {
                         inlineData: {
                             mimeType: "application/pdf",

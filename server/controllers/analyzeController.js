@@ -37,12 +37,11 @@ const analyzeController = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Analyze Controller Error:", error.message);
+        console.error("Text analysis failed:", error.status || error.name);
 
         return res.status(500).json({
             success: false,
             message: "Failed to analyze newspaper.",
-            error: error.message,
         });
     }
 };

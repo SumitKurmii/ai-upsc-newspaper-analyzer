@@ -10,7 +10,7 @@ const analyzePdfController = require("../controllers/analyzePdfController");
 // No disk writes needed since we send the buffer directly to Gemini
 const upload = multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: 50 * 1024 * 1024 }, // 50MB max
+    limits: { fileSize: 10 * 1024 * 1024, files: 1, fields: 0, parts: 2 }, // bound in-memory uploads
 });
 
 // POST /api/analyze — plain text newspaper

@@ -99,6 +99,10 @@ function UploadSection() {
       setError('Only PDF files are accepted.')
       return
     }
+    if (selected.size > 10 * 1024 * 1024) {
+      setError('Please choose a PDF under 10 MB.')
+      return
+    }
     setFile(selected)
     setError(null)
     setResult(null)
@@ -119,17 +123,17 @@ function UploadSection() {
       // Key must match upload.single("newspaper") on the backend
       formData.append('newspaper', file)
 
-      const API_URL = import.meta.env.VITE_API_URL || 'https://upsc-newspaper-analyzer.onrender.com'
+      const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:7001' : '')).replace(/\/$/, '')
       const response = await fetch(`${API_URL}/api/analyze/pdf`, {
         method: 'POST',
         body: formData,
         // Do NOT set Content-Type manually — browser sets it with the boundary
       })
 
-      const json = await response.json()
+      const json = await response.json().catch(() => null)
 
-      if (!response.ok || !json.success) {
-        throw new Error(json.message || 'Something went wrong on the server.')
+      if (!response.ok || !json?.success) {
+        throw new Error(json?.message || 'The server could not analyze this PDF. Please try again.')
       }
 
       setResult(json)

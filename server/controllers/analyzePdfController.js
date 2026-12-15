@@ -25,13 +25,8 @@ const analyzePdfController = async (req, res) => {
             });
         }
 
-        // File size guard — Gemini supports up to 50MB inline
-        const MAX_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
-        if (req.file.size > MAX_SIZE_BYTES) {
-            return res.status(413).json({
-                success: false,
-                message: "PDF file is too large. Maximum 50MB allowed.",
-            });
+        if (req.file.buffer.subarray(0, 5).toString("ascii") !== "%PDF-") {
+            return res.status(415).json({ success: false, message: "The uploaded file is not a valid PDF." });
         }
 
         // Delegate to service — single Gemini call with PDF buffer
@@ -44,12 +39,11 @@ const analyzePdfController = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("PDF Analyze Controller Error:", error.message);
+        console.error("PDF analysis failed:", error.status || error.name);
 
         return res.status(500).json({
             success: false,
             message: "Failed to analyze the PDF.",
-            error: error.message,
         });
     }
 };
