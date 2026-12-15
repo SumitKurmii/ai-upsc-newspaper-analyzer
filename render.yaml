@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: upsc-newspaper-analyzer-demo
+    name: sumit-upsc-analyzer
     branch: main
     runtime: node
     plan: free
