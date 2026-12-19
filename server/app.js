@@ -69,7 +69,7 @@ app.use("/api", (_req, res) => res.status(404).json({ success: false, message: "
 if (servingClient) {
     const clientDir = path.join(__dirname, "../client/dist");
     app.use(express.static(clientDir));
-    app.get(["/", "/about", "/contact"], (_req, res) => res.sendFile(path.join(clientDir, "index.html")));
+    app.get(["/", "/about", "/contact", "/daily-papers", "/my-uploads"], (_req, res) => res.sendFile(path.join(clientDir, "index.html")));
 }
 
 app.use((error, _req, res, _next) => {
