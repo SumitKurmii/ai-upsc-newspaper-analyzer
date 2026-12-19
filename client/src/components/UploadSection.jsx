@@ -1,21 +1,100 @@
 import { useState, useRef } from 'react'
-import { Link } from 'react-router-dom'
-import AnalysisResults from './AnalysisResults'
-import { fingerprintPdf, getSavedAnalysis, saveUpload } from '../lib/uploadHistory'
+
+// Importance score → label and colour
+const IMPORTANCE_META = {
+  5: { label: 'Very High', color: 'bg-red-100 text-red-700 border-red-200' },
+  4: { label: 'High',      color: 'bg-orange-100 text-orange-700 border-orange-200' },
+  3: { label: 'Moderate',  color: 'bg-yellow-100 text-yellow-700 border-yellow-200' },
+  2: { label: 'Low',       color: 'bg-blue-100 text-blue-700 border-blue-200' },
+  1: { label: 'Very Low',  color: 'bg-gray-100 text-gray-500 border-gray-200' },
+}
+
+function TopicCard({ topic }) {
+  const importance = IMPORTANCE_META[topic.importance] || IMPORTANCE_META[3]
+
+  return (
+    <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-4">
+
+      {/* Header row */}
+      <div className="flex items-start justify-between gap-3 flex-wrap">
+        <h2 className="text-base font-semibold text-slate-800 leading-snug flex-1">{topic.title}</h2>
+        <span className={`text-xs font-medium px-2.5 py-1 rounded-full border whitespace-nowrap ${importance.color}`}>
+          ★ {importance.label}
+        </span>
+      </div>
+
+      {/* Tags row — GS Papers */}
+      <div className="flex flex-wrap gap-1.5">
+        {topic.gsPapers?.map((gs) => (
+          <span key={gs} className="text-xs bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-full font-medium">
+            {gs}
+          </span>
+        ))}
+        {topic.subjects?.map((sub) => (
+          <span key={sub} className="text-xs bg-slate-50 text-slate-600 border border-slate-200 px-2 py-0.5 rounded-full">
+            {sub}
+          </span>
+        ))}
+      </div>
+
+      {/* Prelims / Mains / Essay badges */}
+      <div className="flex gap-2 flex-wrap">
+        {topic.prelims && (
+          <span className="text-xs bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded font-medium">Prelims</span>
+        )}
+        {topic.mains && (
+          <span className="text-xs bg-purple-50 text-purple-700 border border-purple-200 px-2 py-0.5 rounded font-medium">Mains</span>
+        )}
+        {topic.essay && (
+          <span className="text-xs bg-pink-50 text-pink-700 border border-pink-200 px-2 py-0.5 rounded font-medium">Essay</span>
+        )}
+      </div>
+
+      {/* Why important */}
+      {topic.reason && (
+        <p className="text-xs text-slate-500 italic border-l-2 border-indigo-300 pl-3">{topic.reason}</p>
+      )}
+
+      {/* Sections */}
+      <div className="space-y-3">
+        {topic.sections?.map((section, i) => (
+          <div key={i}>
+            <h3 className="text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">{section.heading}</h3>
+            <ul className="space-y-1">
+              {section.points?.map((point, j) => (
+                <li key={j} className="flex items-start gap-2 text-sm text-slate-600">
+                  <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-indigo-400 flex-shrink-0" />
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      {/* One-line summary */}
+      {topic.oneLineSummary && (
+        <div className="pt-3 border-t border-gray-100">
+          <p className="text-xs text-slate-500">
+            <span className="font-semibold text-slate-700">Summary: </span>
+            {topic.oneLineSummary}
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}
 
 function UploadSection() {
   const [file, setFile]       = useState(null)
   const [loading, setLoading] = useState(false)
   const [result, setResult]   = useState(null)
   const [error, setError]     = useState(null)
-  const [remember, setRemember] = useState(false)
-  const [storageMessage, setStorageMessage] = useState('')
   const inputRef              = useRef(null)
 
   const handleFileChange = (e) => {
     const selected = e.target.files?.[0]
     if (!selected) return
-    setStorageMessage('')
     setFile(null)
     setResult(null)
     if (selected.type !== 'application/pdf') {
@@ -38,23 +117,10 @@ function UploadSection() {
     }
 
     setLoading(true)
-    setStorageMessage('')
     setError(null)
     setResult(null)
 
     try {
-      let id
-      try {
-        id = await fingerprintPdf(file)
-        const cached = await getSavedAnalysis(id)
-        if (cached) {
-          setResult(cached.result)
-          setStorageMessage('Reopened your saved analysis. No new AI request was made.')
-          return
-        }
-      } catch {
-        // Local storage can be blocked or unavailable; analysis still works.
-      }
       const formData = new FormData()
       // Key must match upload.single("newspaper") on the backend
       formData.append('newspaper', file)
@@ -73,31 +139,11 @@ function UploadSection() {
       }
 
       setResult(json)
-      if (remember) {
-        try {
-          await saveUpload({ id, file, result: json })
-          setStorageMessage('PDF and notes saved in My Uploads on this browser.')
-        } catch (storageError) {
-          setStorageMessage(storageError.message || 'Could not save this upload locally. Your analysis is shown below.')
-        }
-      }
     } catch (err) {
       setError(err.message || 'Failed to connect to the server.')
     } finally {
       setLoading(false)
     }
-  }
-
-  const downloadNotes = () => {
-    const notes = JSON.stringify({ topics: result.data.topics }, null, 2)
-    const url = URL.createObjectURL(new Blob([notes], { type: 'application/json' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'upsc-analysis-notes.json'
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   return (
@@ -133,7 +179,6 @@ function UploadSection() {
             id="fileInput"
             ref={inputRef}
             type="file"
-            disabled={loading}
             accept="application/pdf"
             className="hidden"
             onChange={handleFileChange}
@@ -144,20 +189,6 @@ function UploadSection() {
         {error && (
           <p className="mt-3 text-xs text-red-500 text-center">{error}</p>
         )}
-
-        <label className="mt-4 flex items-start gap-2 text-slate-700">
-          <input
-            type="checkbox"
-            checked={remember}
-            onChange={(e) => setRemember(e.target.checked)}
-            disabled={loading}
-            className="mt-1"
-          />
-          <span>Save this PDF and its notes in this browser only. Avoid saving on a shared device.</span>
-        </label>
-
-        <p className="mt-2 text-xs"><Link to="/my-uploads" className="text-indigo-700 underline">Open My Uploads</Link></p>
-        {storageMessage && <p role="status" className="mt-3 text-sm text-slate-700">{storageMessage}</p>}
 
         {/* Upload button */}
         <div className="mt-6 flex items-center justify-center">
@@ -181,12 +212,23 @@ function UploadSection() {
         </div>
       </div>
 
+      {/* Results */}
       {result && (
-        <button type="button" onClick={downloadNotes} className="mt-6 rounded-lg border border-indigo-200 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-50">
-          Download analysis notes (JSON)
-        </button>
+        <div className="w-full max-w-3xl mt-10 mb-16 space-y-4">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-lg font-semibold text-slate-700">
+              Today's UPSC Topics
+            </h2>
+            <span className="text-xs bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-full font-medium">
+              {result.totalTopics} topics found
+            </span>
+          </div>
+
+          {result.data?.topics?.map((topic, i) => (
+            <TopicCard key={i} topic={topic} />
+          ))}
+        </div>
       )}
-      <AnalysisResults result={result} title="UPSC Topics" />
 
     </div>
   )

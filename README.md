@@ -27,26 +27,6 @@ The Analyzer accepts newspaper PDFs up to 10 MB and extracts structured
 Prelims and Mains notes. Files are sent to Google Gemini for analysis; don't
 upload sensitive material.
 
-## Saved and daily papers
-
-- **My Uploads:** Opt in when analyzing a PDF to keep the PDF and notes in the
-  current browser profile. Reopen, download or delete the saved upload. Using
-  the exact same PDF in that browser reopens the saved analysis. Local history
-  does not sync between devices and can disappear when browser data is cleared.
-- **Daily Papers:** Browse public, reviewed notes by the newspaper's publication
-  date, name and edition. Opening an edition does not trigger an upload or a
-  Gemini request. User uploads never populate the archive automatically.
-- **Publish a Daily Paper:** Download the analysis notes as JSON, review and edit
-  the facts and summaries, and run the following from the repository root:
-
-  ```sh
-  node client/scripts/publish-daily-paper.mjs YYYY-MM-DD "Newspaper" "Edition" reviewed-notes.json
-  ```
-
-  Review the two changed files under `client/public/daily-paper-archive/`, then commit
-  and deploy. Publish only notes you are allowed to share, with no private
-  details or copied article text. Never commit an original newspaper PDF.
-
 ## Production deployment
 
 See [DEPLOY.md](DEPLOY.md) for the main-branch Render release and public usage controls.
